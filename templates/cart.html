@@ -1,0 +1,13 @@
+<link rel="stylesheet" href="/static/style.css">
+
+<h1>Your Cart - Table {{ table }}</h1>
+
+{% for name, qty, amount in items %}
+    <div class="dish">
+        <span>{{ name }} x {{ qty }}</span>
+        <span>Rs {{ amount }}</span>
+    </div>
+{% endfor %}
+
+<h3 class="total">Total: Rs {{ total }}</h3>
+<a class="cart-link" href="/?table={{ table }}">Back to menu</a>

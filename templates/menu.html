@@ -1,0 +1,15 @@
+<link rel="stylesheet" href="/static/style.css">
+
+<h1>ScanBite - Table {{ table }}</h1>
+
+{% for category in menu %}
+    <h2>{{ category }}</h2>
+    {% for name, price in menu[category].items() %}
+        <div class="dish">
+            <span>{{ name }} - Rs {{ price }}</span>
+            <a class="btn" href="/add/{{ name }}?table={{ table }}">Add</a>
+        </div>
+    {% endfor %}
+{% endfor %}
+
+<a class="cart-link" href="/cart?table={{ table }}">View cart</a>
