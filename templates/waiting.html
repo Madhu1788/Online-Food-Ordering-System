@@ -1,0 +1,12 @@
+<meta http-equiv="refresh" content="5">
+<link rel="stylesheet" href="/static/style.css">
+
+<h1>Order #{{ order_id }} - Table {{ table }}</h1>
+
+<h2>Status: {{ status }}</h2>
+
+{% if status == "Preparing" %}
+    <p class="total">Your food is being prepared. Please wait...</p>
+{% else %}
+    <p class="total">Your food is ready!</p>
+{% endif %}

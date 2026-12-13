@@ -1,0 +1,18 @@
+<meta http-equiv="refresh" content="10">
+<link rel="stylesheet" href="/static/style.css">
+
+<h1>ScanBite - Admin</h1>
+
+{% for id, table_no, items, total, status in orders %}
+    <div class="dish">
+        <span>
+            Order #{{ id }} | Table {{ table_no }}<br>
+            {{ items }}<br>
+            Total: Rs {{ total }} | Status: {{ status }}
+        </span>
+        {% if status == "Preparing" %}
+            <a class="btn" href="/ready/{{ id }}">Mark ready</a>
+        {% endif %}
+    </div>
+{% endfor %}
+<a class="cart-link" href="/logout">Logout</a>
