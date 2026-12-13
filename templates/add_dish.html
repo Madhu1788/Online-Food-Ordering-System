@@ -1,0 +1,22 @@
+<link rel="stylesheet" href="/static/style.css">
+
+<h1>ScanBite - Add Dish</h1>
+
+<div class="dish">
+    <form method="POST">
+        <p>Category:
+            <select name="category">
+                <option>Starters</option>
+                <option>Main Course</option>
+                <option>Drinks</option>
+                <option>Desserts</option>
+            </select>
+        </p>
+        <p>Dish name: <input type="text" name="name" required></p>
+        <p>Price: <input type="number" name="price" required></p>
+        <button class="btn" type="submit">Add dish</button>
+    </form>
+</div>
+
+<p class="total">{{ message }}</p>
+<a class="cart-link" href="/admin">Back to orders</a>

@@ -4,26 +4,46 @@ import sqlite3
 app = Flask(__name__)
 app.secret_key = "scanbite123"
 
-# our menu: category -> dish -> price
-menu = {
-    "Starters": {"Paneer Tikka": 180, "Spring Roll": 120},
-    "Main Course": {"Veg Burger": 120, "Pizza": 250},
-    "Drinks": {"Cold Coffee": 90, "Lemonade": 60},
-}
-
 # admin login details
 ADMIN_USER = "admin"
 ADMIN_PASS = "scanbite123"
 
-# make the orders table (runs when the app starts)
+# make the tables (runs when the app starts)
 def setup_db():
     db = sqlite3.connect("orders.db")
     db.execute("CREATE TABLE IF NOT EXISTS orders (id INTEGER PRIMARY KEY AUTOINCREMENT, table_no TEXT, items TEXT, total INTEGER, status TEXT)")
+    db.execute("CREATE TABLE IF NOT EXISTS dishes (id INTEGER PRIMARY KEY AUTOINCREMENT, category TEXT, name TEXT, price INTEGER)")
+    # if there are no dishes, add some starter dishes
+    count = db.execute("SELECT COUNT(*) FROM dishes").fetchone()[0]
+    if count == 0:
+        starter = [
+            ("Starters", "Paneer Tikka", 180),
+            ("Starters", "Spring Roll", 120),
+            ("Main Course", "Veg Burger", 120),
+            ("Main Course", "Pizza", 250),
+            ("Drinks", "Cold Coffee", 90),
+            ("Drinks", "Lemonade", 60),
+        ]
+        for dish in starter:
+            db.execute("INSERT INTO dishes (category, name, price) VALUES (?, ?, ?)", dish)
     db.commit()
     db.close()
 
+# read the menu from the database
+def get_menu():
+    db = sqlite3.connect("orders.db")
+    rows = db.execute("SELECT category, name, price FROM dishes").fetchall()
+    db.close()
+    menu = {}
+    for category, name, price in rows:
+        if category not in menu:
+            menu[category] = {}
+        menu[category][name] = price
+    return menu
+
 # turn the cart into a list of items and a total
 def get_items(cart):
+    menu = get_menu()
     items = []
     total = 0
     for name in cart:
@@ -39,7 +59,7 @@ def get_items(cart):
 @app.route("/")
 def home():
     table = request.args.get("table")
-    return render_template("menu.html", menu=menu, table=table)
+    return render_template("menu.html", menu=get_menu(), table=table)
 
 # add a dish to the cart
 @app.route("/add/<name>")
@@ -100,7 +120,7 @@ def login():
     if request.method == "POST":
         username = request.form["username"]
         password = request.form["password"]
-        if username == ADMIN_USER and password == ADMIN_PASS:
+        if username == "nandini" and password == "1234":
             session["admin"] = True
             return redirect("/admin")
         else:
@@ -133,6 +153,23 @@ def ready(order_id):
     db.commit()
     db.close()
     return redirect("/admin")
+
+# admin adds a new dish
+@app.route("/add_dish", methods=["GET", "POST"])
+def add_dish():
+    if not session.get("admin"):
+        return redirect("/login")
+    message = ""
+    if request.method == "POST":
+        category = request.form["category"]
+        name = request.form["name"]
+        price = int(request.form["price"])
+        db = sqlite3.connect("orders.db")
+        db.execute("INSERT INTO dishes (category, name, price) VALUES (?, ?, ?)", (category, name, price))
+        db.commit()
+        db.close()
+        message = name + " added to the menu!"
+    return render_template("add_dish.html", message=message)
 
 setup_db()
 app.run(host="0.0.0.0", port=5000)
